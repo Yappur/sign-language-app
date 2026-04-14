@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lenguaje de Señas</title>
+    <link rel="stylesheet" href="styles/styles.css" />
+    <script
+      src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"
+      crossorigin="anonymous"
+    ></script>
+  </head>
+  <body>
+    <div id="app">
+      <div id="camera-panel">
+        <div id="video-wrapper">
+          <video id="video" autoplay muted playsinline></video>
+          <canvas id="overlay-canvas"></canvas>
+          <div id="camera-placeholder">
+            <div id="cam-icon">
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="var(--color-text-info)"
+                stroke-width="2"
+              >
+                <path
+                  d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"
+                />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+            </div>
+            <p class="placeholder-text">Presioná "Iniciar cámara"</p>
+            <p class="placeholder-subtext">
+              Se requiere acceso a la webcam para detectar señas
+            </p>
+          </div>
+          <div id="result-bar" class="hidden">
+            <div id="detected-letter">—</div>
+            <div id="result-info">
+              <div id="detected-word">Esperando seña...</div>
+              <div id="confidence-wrap">
+                <div id="conf-bar-bg"><div id="conf-bar"></div></div>
+                <span id="conf-label">0%</span>
+              </div>
+            </div>
+            <div id="status-dot"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="guide-panel">
+        <div id="guide-title">Señas disponibles</div>
+        <div id="reference-box">
+          <p>
+            Referencia visual real del alfabeto manual (ASL) para entrenamiento:
+          </p>
+          <img
+            id="asl-reference-img"
+            src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Asl_alphabet_gallaudet.svg/1024px-Asl_alphabet_gallaudet.svg.png"
+            alt="Referencia del alfabeto manual de señas"
+          />
+        </div>
+        <div id="sign-grid"></div>
+      </div>
+
+      <div id="controls-panel">
+        <div id="phrase-box">
+          <div id="phrase-label">Frase construida</div>
+          <div id="phrase-display">_</div>
+          <div id="phrase-actions">
+            <button type="button" onclick="addSpace()">Espacio</button>
+            <button type="button" onclick="deleteLast()">← Borrar</button>
+            <button type="button" onclick="clearPhrase()">Limpiar</button>
+          </div>
+        </div>
+
+        <div id="mode-box">
+          <div id="mode-label">Modo de detección</div>
+          <div id="mode-buttons">
+            <button
+              class="mode-btn selected"
+              onclick="setMode('letra')"
+              id="btn-letra"
+              type="button"
+            >
+              Letra a letra
+            </button>
+            <button
+              class="mode-btn"
+              onclick="setMode('palabra')"
+              id="btn-palabra"
+              type="button"
+            >
+              Palabras
+            </button>
+          </div>
+        </div>
+
+        <button id="cam-btn" onclick="toggleCamera()" type="button">
+          Iniciar cámara
+        </button>
+
+        <div id="log-box">
+          <div id="log-title">Registro del sistema</div>
+          <div id="log-list">Sistema listo.<br /></div>
+        </div>
+      </div>
+
+      <div id="footer">
+        <span>MediaPipe Hands + clasificador de gestos</span>
+        <span id="fps-counter">— fps</span>
+      </div>
+    </div>
+
+    <script src="index.js" defer></script>
+  </body>
+</html>

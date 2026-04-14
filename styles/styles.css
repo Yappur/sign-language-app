@@ -1,0 +1,482 @@
+:root {
+  color-scheme: dark;
+  --bg: #08101f;
+  --surface: rgba(15, 23, 42, 0.94);
+  --surface-soft: rgba(15, 23, 42, 0.7);
+  --surface-strong: rgba(15, 23, 42, 0.98);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.12);
+  --text-primary: #e7edf8;
+  --text-secondary: #9fb5d1;
+  --text-info: #7dd3fc;
+  --accent: #5dcaa5;
+  --accent-soft: rgba(93, 202, 165, 0.16);
+  --radius: 24px;
+  --radius-sm: 12px;
+  --shadow: 0 30px 80px rgba(0, 0, 0, 0.22);
+  --font-sans:
+    Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Fira Code", Consolas, "Courier New", monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  background:
+    radial-gradient(
+      circle at top left,
+      rgba(93, 202, 165, 0.18),
+      transparent 28%
+    ),
+    linear-gradient(180deg, #0b1626 0%, #09101d 55%, #08101f 100%);
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(
+    circle at top right,
+    rgba(29, 158, 117, 0.12),
+    transparent 22%
+  );
+  pointer-events: none;
+}
+
+#app {
+  max-width: 1180px;
+  margin: 16px auto 28px;
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  grid-template-rows: auto 1fr auto;
+  gap: 18px;
+  padding: 18px;
+}
+
+#camera-panel,
+#guide-panel,
+#phrase-box,
+#mode-box,
+#log-box {
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+#camera-panel {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  overflow: hidden;
+}
+
+#video-wrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  min-height: 380px;
+  max-height: 560px;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+
+#video,
+#overlay-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#video {
+  transform: scaleX(-1);
+}
+
+#overlay-canvas {
+  pointer-events: none;
+  transform: scaleX(-1);
+}
+
+#camera-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--text-secondary);
+  text-align: center;
+  background: linear-gradient(
+    180deg,
+    rgba(7, 12, 26, 0.7),
+    rgba(7, 12, 26, 0.94)
+  );
+}
+
+#camera-placeholder::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at center,
+    rgba(93, 202, 165, 0.1),
+    transparent 40%
+  );
+}
+
+#camera-placeholder > * {
+  position: relative;
+  z-index: 1;
+}
+
+#cam-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: rgba(93, 202, 165, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.placeholder-text {
+  font-size: 14px;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.placeholder-subtext {
+  font-size: 12px;
+  color: var(--text-secondary);
+  max-width: 240px;
+}
+
+#result-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(4, 13, 27, 0.82);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  backdrop-filter: blur(8px);
+}
+
+.hidden {
+  display: none !important;
+}
+
+#detected-letter {
+  font-size: clamp(44px, 5vw, 60px);
+  font-weight: 700;
+  color: #fff;
+  min-width: 52px;
+  text-align: center;
+  line-height: 1;
+}
+
+#result-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#detected-word {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.88);
+  font-weight: 500;
+}
+
+#confidence-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#conf-bar-bg {
+  width: 110px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+#conf-bar {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+#conf-label {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.75);
+  min-width: 36px;
+}
+
+#status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #5d5d72;
+  margin-left: auto;
+}
+
+#status-dot.active {
+  background: #5dcaa5;
+  box-shadow: 0 0 0 4px rgba(93, 202, 165, 0.18);
+}
+
+#status-dot.error {
+  background: #e24b4a;
+}
+
+#guide-panel {
+  grid-column: 2;
+  grid-row: 1;
+  padding: 20px;
+  max-height: 520px;
+  overflow-y: auto;
+}
+
+#guide-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+#reference-box {
+  margin-bottom: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+#reference-box p {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+
+#asl-reference-img {
+  width: 100%;
+  border-radius: 16px;
+  display: block;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#sign-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.sign-card {
+  border-radius: 16px;
+  border: 1px solid transparent;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.02);
+  cursor: pointer;
+  transition:
+    transform 0.18s ease,
+    background 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.sign-card:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.sign-card.active {
+  border-color: rgba(93, 202, 165, 0.55);
+  background: rgba(93, 202, 165, 0.08);
+}
+
+.sign-card.unsupported {
+  opacity: 0.55;
+}
+
+.sign-label {
+  font-size: 13px;
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.sign-desc {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+#controls-panel {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+#phrase-box,
+#mode-box,
+#log-box {
+  padding: 18px;
+}
+
+#phrase-label,
+#mode-label,
+#log-title {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+#phrase-display {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  min-height: 36px;
+  letter-spacing: 0.06em;
+  word-break: break-word;
+}
+
+#phrase-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+}
+
+button {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+  border-radius: 14px;
+  padding: 12px 14px;
+  cursor: pointer;
+  transition:
+    transform 0.18s ease,
+    background 0.18s ease,
+    border-color 0.18s ease;
+}
+
+button:hover {
+  background: rgba(255, 255, 255, 0.11);
+  transform: translateY(-1px);
+}
+
+button:focus {
+  outline: 2px solid rgba(93, 202, 165, 0.5);
+  outline-offset: 2px;
+}
+
+#mode-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.mode-btn {
+  flex: 1;
+  min-height: 42px;
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.mode-btn.selected {
+  background: rgba(93, 202, 165, 0.15);
+  border-color: rgba(93, 202, 165, 0.35);
+  color: #d8faf0;
+}
+
+#cam-btn {
+  width: 100%;
+  background: linear-gradient(135deg, #5dcaa5, #3c8b74);
+  color: #ffffff;
+  border: none;
+  box-shadow: 0 14px 30px rgba(24, 61, 47, 0.16);
+}
+
+#cam-btn:hover {
+  transform: translateY(-1px);
+}
+
+#log-box {
+  min-height: 160px;
+}
+
+#log-list {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  line-height: 1.7;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+#footer {
+  grid-column: 1 / 3;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 16px;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 980px) {
+  #app {
+    grid-template-columns: 1fr;
+  }
+
+  #camera-panel,
+  #guide-panel,
+  #controls-panel {
+    grid-column: 1;
+  }
+
+  #footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 650px) {
+  #video-wrapper {
+    min-height: 320px;
+  }
+
+  #sign-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #phrase-actions,
+  #mode-buttons {
+    grid-template-columns: 1fr;
+  }
+}
